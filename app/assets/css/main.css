@@ -1,0 +1,155 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Scan every app file, not just modules already in the dev server's graph. */
+@source "../../";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+  socialtools: the light table.
+  A quiet grey table with sheets on it; fern green is the one colour for action and selection,
+  so each client's own brand colours stand out in the builder.
+*/
+:root {
+  --fern: #508858;
+  --fern-deep: #3f6e46;
+  --fern-wash: #e8f0e9;
+  --table: #e5e8e3;
+  --sheet: #fbfcfa;
+  --slate: #1d2420;
+  --graphite: #5b645d;
+  --danger: #b3261e;
+
+  --linkedin: #2b59c3;
+  --facebook: #7b52c9;
+  --instagram: #d9822b;
+
+  --background: var(--table);
+  --foreground: var(--slate);
+  --card: var(--sheet);
+  --card-foreground: var(--slate);
+  --popover: #ffffff;
+  --popover-foreground: var(--slate);
+  --primary: var(--fern-deep);
+  --primary-foreground: #ffffff;
+  --secondary: #edf0ec;
+  --secondary-foreground: var(--slate);
+  --muted: #eef1ed;
+  --muted-foreground: var(--graphite);
+  --accent: var(--fern-wash);
+  --accent-foreground: var(--slate);
+  --destructive: var(--danger);
+  --border: #d6dbd4;
+  --input: #cfd5cd;
+  --ring: var(--fern);
+
+  --sidebar: var(--table);
+  --sidebar-foreground: var(--graphite);
+  --sidebar-primary: var(--fern-deep);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #dadfd8;
+  --sidebar-accent-foreground: var(--slate);
+  --sidebar-border: #d3d8d1;
+  --sidebar-ring: var(--fern);
+
+  --radius: 0.625rem;
+}
+
+@theme inline {
+  --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+
+  --color-fern: var(--fern);
+  --color-fern-deep: var(--fern-deep);
+  --color-fern-wash: var(--fern-wash);
+  --color-table: var(--table);
+  --color-sheet: var(--sheet);
+  --color-slate: var(--slate);
+  --color-graphite: var(--graphite);
+  --color-linkedin: var(--linkedin);
+  --color-facebook: var(--facebook);
+  --color-instagram: var(--instagram);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: var(--radius);
+  --radius-xl: 14px;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  :is(
+    a[href], button, summary, select,
+    input:is([type='checkbox'], [type='radio'], [type='button'], [type='submit'], [type='reset'], [type='file'], [type='color']),
+    label:has(> input:is([type='checkbox'], [type='radio'])),
+    [role='button'], [role='checkbox'], [role='radio'], [role='switch'], [role='tab'],
+    [role='option'], [role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio'], [role='combobox']:not(input)
+  ) {
+    cursor: pointer;
+  }
+  :is(button, select, input, [role='button'], [role='option'], [role='menuitem'], [role='tab']):is(:disabled, [aria-disabled='true'], [data-disabled]) {
+    cursor: not-allowed;
+  }
+  h1, h2, h3 {
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+  }
+  h1 { font-size: 1.5rem; font-weight: 700; }
+  h2 { font-size: 1.125rem; font-weight: 600; }
+  h3 { font-size: 0.9375rem; font-weight: 600; }
+  .num { font-variant-numeric: tabular-nums; }
+  :focus-visible {
+    outline: 2px solid var(--fern);
+    outline-offset: 2px;
+  }
+  ::selection { background: var(--fern-wash); color: var(--slate); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* A sheet on the light table: the basic panel. */
+  .sheet {
+    @apply rounded-[10px] border border-border/70 bg-sheet;
+  }
+
+}

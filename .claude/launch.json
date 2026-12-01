@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "socialtools", "runtimeExecutable": "node", "runtimeArgs": ["D:/dev/socialtools/node_modules/nuxt/bin/nuxt.mjs", "dev", "D:/dev/socialtools", "--port", "3100"], "port": 3100 }
+  ]
+}

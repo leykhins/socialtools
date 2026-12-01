@@ -1,0 +1,14 @@
+node_modules
+.nuxt
+.output
+.data
+.env
+dist
+playwright-report
+test-results
+supabase/.temp
+supabase/.branches
+.claude/settings.local.json
+
+# Local data backups
+backups/
