@@ -126,10 +126,16 @@ const textOn = (hex: string) => contrastRatio(hex, '#ffffff') >= contrastRatio(h
           </div>
           <div class="mt-5 grid gap-3 sm:grid-cols-2">
             <div v-for="(c, i) in kit.colors" :key="c.id" class="flex gap-3 rounded-md border border-border/70 bg-white p-3">
-              <label class="relative grid size-16 shrink-0 cursor-pointer place-items-end overflow-hidden rounded-[5px] p-1.5 text-[10px] font-medium" :style="{ background: c.hex, color: textOn(c.hex) }">
-                <span class="num">{{ contrastRatio(c.hex, textOn(c.hex)).toFixed(1) }}:1</span>
-                <input v-model="c.hex" type="color" class="absolute inset-0 cursor-pointer opacity-0" :aria-label="`${c.name} colour`">
-              </label>
+              <Popover>
+                <PopoverTrigger as-child>
+                  <button type="button" class="grid size-16 shrink-0 place-items-end rounded-[5px] p-1.5 text-[10px] font-medium ring-1 ring-black/10 transition hover:ring-graphite/50" :style="{ background: c.hex, color: textOn(c.hex) }" :aria-label="`Change ${c.name} colour`">
+                    <span class="num">{{ contrastRatio(c.hex, textOn(c.hex)).toFixed(1) }}:1</span>
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent align="start" class="w-auto p-3">
+                  <ColorPicker v-model="c.hex" />
+                </PopoverContent>
+              </Popover>
               <div class="min-w-0 flex-1 space-y-2">
                 <div class="flex gap-2">
                   <Input v-model="c.name" class="h-8" aria-label="Colour name" />

@@ -2,6 +2,7 @@
 import { ChevronsUpDown, Search } from '@lucide/vue'
 import type { FontChoice } from '~~/shared/slides'
 import type { FontRow } from '~/composables/useStudio'
+import type { PreviewFont } from '~/composables/useFontPreview'
 
 interface CatalogFont { id: string, family: string, category: string, weights: number[], source: 'fontsource' | 'fontshare' }
 
@@ -54,7 +55,33 @@ function chooseSaved(f: FontRow) {
   open.value = false
 }
 
-const sourceLabel = (s: string) => ({ fontsource: 'Google / open source', fontshare: 'Fontshare', upload: 'Uploaded', system: 'System' }[s] ?? s)
+const sourceLabel = (s: string) => ({ fontsource: 'Google', fontshare: 'Fontshare', upload: 'Uploaded', system: 'System' }[s] ?? s)
+
+// Load each font's preview as its row scrolls into view.
+const list = ref<HTMLElement | null>(null)
+let io: IntersectionObserver | null = null
+const queued = new WeakMap<Element, PreviewFont>()
+const vPreview = {
+  mounted(el: HTMLElement, b: { value: PreviewFont }) {
+    queued.set(el, b.value)
+    if (!io) {
+      io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue
+          const f = queued.get(e.target)
+          if (f) loadPreview(f)
+          io?.unobserve(e.target)
+        }
+      }, { root: list.value, rootMargin: '120px' })
+    }
+    io.observe(el)
+  },
+  unmounted(el: HTMLElement) { io?.unobserve(el) },
+}
+watch(open, (v) => { if (!v) { io?.disconnect(); io = null } })
+onBeforeUnmount(() => io?.disconnect())
+const savedPreview = (f: FontRow): PreviewFont => ({ family: f.family, source: f.source, weights: f.weights, slug: f.external_id, files: f.files })
+const catalogPreview = (f: CatalogFont): PreviewFont => ({ family: f.family, source: f.source, weights: f.weights, slug: f.id })
 </script>
 
 <template>
@@ -80,18 +107,19 @@ const sourceLabel = (s: string) => ({ fontsource: 'Google / open source', fontsh
               </button>
             </div>
           </div>
-          <div class="max-h-72 overflow-y-auto p-1">
+          <div ref="list" class="max-h-80 overflow-y-auto p-1">
             <template v-if="fonts.length && !search">
               <p class="px-2 pb-1 pt-2 text-xs text-muted-foreground">Saved for this client</p>
-              <button v-for="f in fonts" :key="f.id" class="flex w-full items-center justify-between rounded px-2 py-1.5 text-left text-sm hover:bg-muted" @click="chooseSaved(f)">
-                <span>{{ f.family }}</span><span class="text-xs text-muted-foreground">{{ sourceLabel(f.source) }}</span>
+              <button v-for="f in fonts" :key="f.id" v-preview="savedPreview(f)" class="flex w-full items-center justify-between gap-3 rounded px-2 py-1.5 text-left hover:bg-muted" @click="chooseSaved(f)">
+                <span class="truncate text-[17px] leading-snug" :style="{ fontFamily: previewStack(savedPreview(f)) }">{{ f.family }}</span>
+                <span class="shrink-0 text-xs text-muted-foreground">{{ categoryLabel(f.category) || sourceLabel(f.source) }}</span>
               </button>
               <p class="px-2 pb-1 pt-3 text-xs text-muted-foreground">Catalogue</p>
             </template>
             <p v-if="pending" class="px-2 py-3 text-sm text-muted-foreground">Searching…</p>
-            <button v-for="f in results" :key="`${f.source}:${f.id}`" class="flex w-full items-center justify-between gap-2 rounded px-2 py-1.5 text-left text-sm hover:bg-muted" @click="choose(f)">
-              <span class="truncate">{{ f.family }}</span>
-              <span class="shrink-0 text-xs text-muted-foreground">{{ f.category }}, {{ sourceLabel(f.source) }}</span>
+            <button v-for="f in results" :key="`${f.source}:${f.id}`" v-preview="catalogPreview(f)" class="flex w-full items-center justify-between gap-3 rounded px-2 py-1.5 text-left hover:bg-muted" @click="choose(f)">
+              <span class="truncate text-[17px] leading-snug" :style="{ fontFamily: previewStack(catalogPreview(f)) }">{{ f.family }}</span>
+              <span class="shrink-0 text-xs text-muted-foreground">{{ categoryLabel(f.category) }}</span>
             </button>
             <p v-if="!pending && !results.length" class="px-2 py-3 text-sm text-muted-foreground">No fonts match. Try another name.</p>
           </div>
