@@ -38,7 +38,7 @@ const ownBackground = computed({
   <div class="space-y-6">
     <div class="space-y-1.5">
       <Label for="tpl" class="text-xs font-normal text-muted-foreground">Layout</Label>
-      <NativeSelect id="tpl" :model-value="slide.template" class="h-9" @update:model-value="changeTemplate(String($event) as TemplateKey)">
+      <NativeSelect id="tpl" :model-value="slide.template" class="h-9 w-full" @update:model-value="changeTemplate(String($event) as TemplateKey)">
         <option v-for="(t, key) in TEMPLATES" :key="key" :value="key">{{ t.label }}</option>
       </NativeSelect>
       <p class="text-xs text-muted-foreground">{{ def.description }}</p>

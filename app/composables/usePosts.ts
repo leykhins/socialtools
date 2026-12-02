@@ -1,5 +1,5 @@
 import type { TemplateKey } from '~~/shared/slides'
-import { newSlide, themeFromBrand } from '~~/shared/slides'
+import { newSlide, slidesFromGenerated, themeFromBrand } from '~~/shared/slides'
 import type { BrandKit } from '~~/shared/slides'
 
 export function useClientPosts(clientId: MaybeRefOrGetter<string | null | undefined>) {
@@ -34,5 +34,29 @@ export async function createPost(opts: { projectId: string, format: 'carousel' |
   if (error || !post) throw error ?? new Error('Post not created')
   const templates = opts.templates ?? STARTER[opts.format]
   await db.from('slides').insert(templates.map((t, i) => ({ post_id: post.id, ...newSlide(t, i) }) as never))
+  return post
+}
+
+/** Saves AI output as a new post with the client's brand theme. */
+export async function createGeneratedPost(opts: {
+  projectId: string
+  kit: BrandKit | null
+  result: { title: string, caption: string, slides: unknown[] }
+  sourceId: string | null
+  format: 'carousel' | 'single'
+}) {
+  const db = useDb()
+  const { data: post, error } = await db.from('posts').insert({
+    project_id: opts.projectId,
+    client_id: '00000000-0000-0000-0000-000000000000', // replaced by the posts_set_client trigger
+    title: opts.result.title.slice(0, 120) || 'Generated post',
+    caption: opts.result.caption,
+    format: opts.format,
+    source_id: opts.sourceId,
+    theme: themeFromBrand(opts.kit) as never,
+  }).select().single()
+  if (error || !post) throw error ?? new Error('Post not saved')
+  const { error: slideErr } = await db.from('slides').insert(slidesFromGenerated(opts.result.slides as never).map(s => ({ ...s, post_id: post.id })) as never)
+  if (slideErr) throw slideErr
   return post
 }

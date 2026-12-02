@@ -45,14 +45,14 @@ isOneToOne: false
                   ]
                 },"brand_kits": {
                   Row: {
-                    "body_font": NonNullable<Json>,"client_id": string,"colors": NonNullable<Json>,"cta_text": string | null,"gradients": NonNullable<Json>,"handle": string | null,"heading_font": NonNullable<Json>,"logo_dark_id": string | null,"logo_light_id": string | null,"updated_at": string,"website": string | null
+                    "audience": string | null,"body_font": NonNullable<Json>,"client_id": string,"colors": NonNullable<Json>,"cta_text": string | null,"gradients": NonNullable<Json>,"handle": string | null,"heading_font": NonNullable<Json>,"logo_dark_id": string | null,"logo_light_id": string | null,"updated_at": string,"voice": string | null,"website": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "body_font"?: NonNullable<Json>,"client_id": string,"colors"?: NonNullable<Json>,"cta_text"?: string | null,"gradients"?: NonNullable<Json>,"handle"?: string | null,"heading_font"?: NonNullable<Json>,"logo_dark_id"?: string | null,"logo_light_id"?: string | null,"updated_at"?: string,"website"?: string | null
+                    "audience"?: string | null,"body_font"?: NonNullable<Json>,"client_id": string,"colors"?: NonNullable<Json>,"cta_text"?: string | null,"gradients"?: NonNullable<Json>,"handle"?: string | null,"heading_font"?: NonNullable<Json>,"logo_dark_id"?: string | null,"logo_light_id"?: string | null,"updated_at"?: string,"voice"?: string | null,"website"?: string | null
                   }
                   Update: {
-                    "body_font"?: NonNullable<Json>,"client_id"?: string,"colors"?: NonNullable<Json>,"cta_text"?: string | null,"gradients"?: NonNullable<Json>,"handle"?: string | null,"heading_font"?: NonNullable<Json>,"logo_dark_id"?: string | null,"logo_light_id"?: string | null,"updated_at"?: string,"website"?: string | null
+                    "audience"?: string | null,"body_font"?: NonNullable<Json>,"client_id"?: string,"colors"?: NonNullable<Json>,"cta_text"?: string | null,"gradients"?: NonNullable<Json>,"handle"?: string | null,"heading_font"?: NonNullable<Json>,"logo_dark_id"?: string | null,"logo_light_id"?: string | null,"updated_at"?: string,"voice"?: string | null,"website"?: string | null
                   }
                   Relationships: [
                     {
@@ -117,14 +117,14 @@ isOneToOne: false
                   ]
                 },"posts": {
                   Row: {
-                    "caption": string,"client_id": string,"created_at": string,"format": string,"id": string,"project_id": string,"size": string,"status": string,"theme": NonNullable<Json>,"title": string,"updated_at": string
+                    "caption": string,"client_id": string,"created_at": string,"format": string,"id": string,"project_id": string,"size": string,"source_id": string | null,"status": string,"theme": NonNullable<Json>,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "caption"?: string,"client_id": string,"created_at"?: string,"format"?: string,"id"?: string,"project_id": string,"size"?: string,"status"?: string,"theme"?: NonNullable<Json>,"title"?: string,"updated_at"?: string
+                    "caption"?: string,"client_id": string,"created_at"?: string,"format"?: string,"id"?: string,"project_id": string,"size"?: string,"source_id"?: string | null,"status"?: string,"theme"?: NonNullable<Json>,"title"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "caption"?: string,"client_id"?: string,"created_at"?: string,"format"?: string,"id"?: string,"project_id"?: string,"size"?: string,"status"?: string,"theme"?: NonNullable<Json>,"title"?: string,"updated_at"?: string
+                    "caption"?: string,"client_id"?: string,"created_at"?: string,"format"?: string,"id"?: string,"project_id"?: string,"size"?: string,"source_id"?: string | null,"status"?: string,"theme"?: NonNullable<Json>,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -138,6 +138,12 @@ isOneToOne: false
       columns: ["project_id"]
 isOneToOne: false
       referencedRelation: "projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "posts_source_id_fkey"
+      columns: ["source_id"]
+isOneToOne: false
+      referencedRelation: "sources"
       referencedColumns: ["id"]
     }
                   ]
@@ -178,6 +184,26 @@ isOneToOne: false
       columns: ["post_id"]
 isOneToOne: false
       referencedRelation: "posts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sources": {
+                  Row: {
+                    "body": string,"client_id": string,"created_at": string,"file_name": string | null,"id": string,"kind": string,"title": string,"url": string | null,"word_count": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"client_id": string,"created_at"?: string,"file_name"?: string | null,"id"?: string,"kind": string,"title": string,"url"?: string | null,"word_count"?: number
+                  }
+                  Update: {
+                    "body"?: string,"client_id"?: string,"created_at"?: string,"file_name"?: string | null,"id"?: string,"kind"?: string,"title"?: string,"url"?: string | null,"word_count"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sources_client_id_fkey"
+      columns: ["client_id"]
+isOneToOne: false
+      referencedRelation: "clients"
       referencedColumns: ["id"]
     }
                   ]

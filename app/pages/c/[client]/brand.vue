@@ -204,6 +204,22 @@ const textOn = (hex: string) => contrastRatio(hex, '#ffffff') >= contrastRatio(h
           </details>
         </section>
 
+        <!-- Voice -->
+        <section class="sheet p-6">
+          <h2>Voice and audience</h2>
+          <p class="mt-1 text-sm text-muted-foreground">AI writing follows these. A few plain sentences work better than a list of adjectives.</p>
+          <div class="mt-5 grid gap-4 sm:grid-cols-2">
+            <div class="space-y-1.5">
+              <Label for="voice">How the brand sounds</Label>
+              <Textarea id="voice" :model-value="kit.voice ?? ''" rows="4" placeholder="Warm and direct, like a barista who knows your order. Short sentences. Talks about the beans and the people, not prices." @update:model-value="kit.voice = String($event) || null" />
+            </div>
+            <div class="space-y-1.5">
+              <Label for="aud">Who the posts are for</Label>
+              <Textarea id="aud" :model-value="kit.audience ?? ''" rows="4" placeholder="Commuters and remote workers in North Vancouver who care where their coffee comes from." @update:model-value="kit.audience = String($event) || null" />
+            </div>
+          </div>
+        </section>
+
         <!-- Logos and footer -->
         <section class="sheet p-6">
           <h2>Logos and footer</h2>

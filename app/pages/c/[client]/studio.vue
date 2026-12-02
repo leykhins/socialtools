@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { toast } from 'vue-sonner'
-import { Plus } from '@lucide/vue'
+import { Plus, Sparkles } from '@lucide/vue'
+import type { GeneratedPostResult } from '~/composables/useContent'
 
 const db = useDb()
 const route = useRoute()
@@ -50,11 +51,25 @@ async function newPost(format: 'carousel' | 'single') {
     creating.value = false
   }
 }
+
+// Generate with AI
+const genOpen = ref(false)
+async function onGenerated(result: GeneratedPostResult, input: { sourceId: string | null, format: 'carousel' | 'single' }) {
+  const target = projectId.value ?? data.value?.projects[0]?.id
+  if (!target || !client.value) return toast.error('Create a project first.')
+  try {
+    const post = await createGeneratedPost({ projectId: target, kit: brand.value?.kit ?? null, result, sourceId: input.sourceId, format: input.format })
+    toast.success('Post generated')
+    await navigateTo(`/c/${client.value.slug}/posts/${post.id}`)
+  }
+  catch (e) { toast.error(errorMessage(e)) }
+}
 </script>
 
 <template>
   <div v-if="client">
     <PageHeader title="Studio" :description="`Carousels and posts for ${client.name}, grouped by project.`">
+      <Button variant="outline" :disabled="creating" @click="genOpen = true"><Sparkles class="size-4" /> Generate with AI</Button>
       <Button variant="outline" :disabled="creating" @click="newPost('single')">New single post</Button>
       <Button :disabled="creating" @click="newPost('carousel')"><Plus class="size-4" /> New carousel</Button>
     </PageHeader>
@@ -110,5 +125,6 @@ async function newPost(format: 'carousel' | 'single') {
       <p class="mt-1.5 text-sm text-muted-foreground">Start a carousel and it opens with four slides in {{ client.name }}'s colours and fonts.</p>
       <Button class="mt-5" :disabled="creating" @click="newPost('carousel')">New carousel</Button>
     </div>
+    <GenerateDialog v-model:open="genOpen" :client-id="client.id" :client-slug="client.slug" @generated="onGenerated" />
   </div>
 </template>

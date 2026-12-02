@@ -24,8 +24,14 @@ Copy `.env.example` to `.env` and fill the Supabase values from `npx supabase st
 | Brand kit | `app/pages/c/[client]/brand.vue`, `app/components/brand/` |
 | Font loading and catalogue | `app/composables/useFonts.ts`, `server/api/fonts/` |
 | Export (PNG, ZIP, PDF) | `app/composables/useExport.ts` |
+| AI provider layer (Claude default) | `server/utils/ai/` |
+| Content import (URL, text, PDF, Word) | `server/api/sources/`, `app/pages/c/[client]/content.vue` |
 | Database schema and RLS | `supabase/migrations/` |
 | Meta and LinkedIn code from eos, for phase 3 | `reference/eos-integrations/` |
+
+## AI features
+
+Set `NUXT_AI_ANTHROPIC_API_KEY` in `.env` and restart the dev server. Generation uses Claude Opus 5.5 with structured output and the server-side refusal fallback. To add another provider, implement `AiProvider` in `server/utils/ai/` and register it in `aiProviders()`.
 
 ## Notes
 

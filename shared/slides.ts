@@ -182,6 +182,10 @@ export interface BrandKit {
   handle: string | null
   website: string | null
   cta_text: string | null
+  /** How the brand sounds, used by AI generation. */
+  voice: string | null
+  /** Who the posts are for, used by AI generation. */
+  audience: string | null
 }
 
 export const FALLBACK_COLORS = { background: '#ffffff', text: '#111111', accent: '#508858' }
@@ -244,4 +248,21 @@ export function themeFromBrand(kit: BrandKit | null): Theme {
 
 export function newSlide(template: TemplateKey, position: number): Omit<Slide, 'id'> {
   return { template, position, content: structuredClone(TEMPLATES[template].sample), style: {} }
+}
+
+type GeneratedSlide = { template: TemplateKey } & { [K in keyof SlideContent]?: SlideContent[K] | null }
+
+/** Turns AI output into slide rows, dropping empty fields. */
+export function slidesFromGenerated(slides: GeneratedSlide[]): Omit<Slide, 'id'>[] {
+  return slides.map((g, position) => {
+    const content: SlideContent = {}
+    for (const [k, v] of Object.entries(g)) {
+      if (k === 'template' || v === null || v === undefined) continue
+      if (Array.isArray(v) && !v.length) continue
+      ;(content as Record<string, unknown>)[k] = v
+    }
+    const template = (g.template in TEMPLATES ? g.template : 'statement') as TemplateKey
+    if (template === 'image' && !('imageId' in content)) content.imageId = null
+    return { template, position, content, style: {} }
+  })
 }

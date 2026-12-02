@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BarChart3, ChevronsUpDown, Image, LayoutGrid, LogOut, Palette, Plus, Check } from '@lucide/vue'
+import { BarChart3, ChevronsUpDown, FileText, Image, LayoutGrid, LogOut, Palette, Plus, Check } from '@lucide/vue'
 
 const { data: ws } = useWorkspace()
 const client = useCurrentClient()
@@ -13,6 +13,7 @@ const nav = computed(() => {
   return [
     { to: base, label: 'Overview', icon: BarChart3, exact: true },
     { to: `${base}/studio`, label: 'Studio', icon: LayoutGrid },
+    { to: `${base}/content`, label: 'Content', icon: FileText },
     { to: `${base}/brand`, label: 'Brand', icon: Palette },
     { to: `${base}/library`, label: 'Library', icon: Image },
   ]

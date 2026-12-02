@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { toast } from 'vue-sonner'
 import { VueDraggable } from 'vue-draggable-plus'
-import { ArrowLeft, ChevronDown, Copy, Download, Plus, Trash2 } from '@lucide/vue'
+import { ArrowLeft, ChevronDown, Copy, Download, Plus, Sparkles, Trash2 } from '@lucide/vue'
+import type { GeneratedPostResult } from '~/composables/useContent'
 import type { SizeKey, Slide, TemplateKey, Theme } from '~~/shared/slides'
-import { SIZES, TEMPLATES, newSlide, themeFromBrand } from '~~/shared/slides'
+import { SIZES, TEMPLATES, newSlide, slidesFromGenerated, themeFromBrand } from '~~/shared/slides'
 
 definePageMeta({ layout: 'builder' })
 
@@ -139,6 +140,31 @@ async function copyCaption() {
   toast.success('Caption copied')
 }
 
+// ---- Generate with AI ------------------------------------------------------
+
+const genOpen = ref(false)
+function applyGenerated(result: GeneratedPostResult) {
+  const before = { slides: structuredClone(toRaw(slides.value)), caption: caption.value, title: title.value }
+  slides.value.forEach(s => removed.add(s.id))
+  slides.value = slidesFromGenerated(result.slides as never).map(s => ({ ...s, id: crypto.randomUUID() }) as Slide)
+  selectedId.value = slides.value[0]!.id
+  caption.value = result.caption
+  if (/^(New carousel|New post|Untitled post)$/.test(title.value.trim())) title.value = result.title
+  toast.success(`Wrote ${slides.value.length} ${slides.value.length === 1 ? 'slide' : 'slides'} and a caption`, {
+    action: {
+      label: 'Undo',
+      onClick: () => {
+        slides.value.forEach(s => removed.add(s.id))
+        before.slides.forEach(s => removed.delete(s.id))
+        slides.value = before.slides
+        caption.value = before.caption
+        title.value = before.title
+        selectedId.value = slides.value[0]!.id
+      },
+    },
+  })
+}
+
 const tab = ref<'slide' | 'design' | 'caption'>('slide')
 const saveLabel = computed(() => ({ saved: 'Saved', saving: 'Saving…', unsaved: 'Unsaved changes', error: 'Not saved' }[saveState.value]))
 const kit = computed(() => brand.value?.kit ?? null)
@@ -161,7 +187,8 @@ const fonts = computed(() => brand.value?.fonts ?? [])
       </NuxtLink>
       <span class="text-graphite/40" aria-hidden="true">/</span>
       <input v-model="title" class="min-w-0 max-w-sm flex-1 rounded-md bg-transparent px-2 py-1 text-[15px] font-semibold text-slate outline-none hover:bg-sheet focus:bg-sheet" aria-label="Post title">
-      <span class="ml-auto text-xs" :class="saveState === 'error' ? 'text-destructive' : 'text-muted-foreground'" aria-live="polite">{{ saveLabel }}</span>
+      <Button variant="outline" size="sm" class="ml-auto" @click="genOpen = true"><Sparkles class="size-4" /> <span class="hidden md:inline">Generate with AI</span></Button>
+      <span class="text-xs" :class="saveState === 'error' ? 'text-destructive' : 'text-muted-foreground'" aria-live="polite">{{ saveLabel }}</span>
       <DropdownMenu>
         <DropdownMenuTrigger as-child>
           <Button :disabled="!!exporting"><Download class="size-4" /> {{ exporting ? 'Exporting…' : 'Export' }} <ChevronDown class="size-4" /></Button>
@@ -261,6 +288,10 @@ const fonts = computed(() => brand.value?.fonts ?? [])
         </Tabs>
       </aside>
     </div>
+
+    <GenerateDialog v-model:open="genOpen" :client-id="client.id" :client-slug="client.slug" :source-id="loaded?.source_id ?? null"
+                    :format="slides.length > 1 ? 'carousel' : 'single'" submit-label="Replace slides"
+                    :warning="`Replaces the ${slides.length} current ${slides.length === 1 ? 'slide' : 'slides'} and the caption. You can undo straight after.`" @generated="applyGenerated" />
 
     <!-- Full-size copies for export, rendered off-screen only while exporting -->
     <div v-if="exporting" class="pointer-events-none fixed left-[-30000px] top-0" aria-hidden="true">
