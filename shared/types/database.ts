@@ -23,7 +23,27 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "assets": {
+            "account_metrics": {
+                  Row: {
+                    "connection_id": string,"day": string,"engagements": number | null,"follower_gain": number | null,"followers": number | null,"impressions": number | null,"profile_views": number | null,"reach": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "connection_id": string,"day": string,"engagements"?: number | null,"follower_gain"?: number | null,"followers"?: number | null,"impressions"?: number | null,"profile_views"?: number | null,"reach"?: number | null
+                  }
+                  Update: {
+                    "connection_id"?: string,"day"?: string,"engagements"?: number | null,"follower_gain"?: number | null,"followers"?: number | null,"impressions"?: number | null,"profile_views"?: number | null,"reach"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "account_metrics_connection_id_fkey"
+      columns: ["connection_id"]
+isOneToOne: false
+      referencedRelation: "social_connections"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"assets": {
                   Row: {
                     "client_id": string,"created_at": string,"height": number | null,"id": string,"kind": string,"mime": string | null,"name": string,"path": string,"tags": (string)[],"width": number | null
                   }
@@ -95,6 +115,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"connection_secrets": {
+                  Row: {
+                    "access_token": string,"connection_id": string,"refresh_token": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "access_token": string,"connection_id": string,"refresh_token"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "access_token"?: string,"connection_id"?: string,"refresh_token"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "connection_secrets_connection_id_fkey"
+      columns: ["connection_id"]
+isOneToOne: true
+      referencedRelation: "social_connections"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"fonts": {
                   Row: {
                     "category": string | null,"client_id": string,"created_at": string,"external_id": string | null,"family": string,"files": NonNullable<Json>,"id": string,"source": string,"weights": (number)[]
@@ -112,6 +152,26 @@ isOneToOne: false
       columns: ["client_id"]
 isOneToOne: false
       referencedRelation: "clients"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"post_metrics": {
+                  Row: {
+                    "clicks": number | null,"comments": number | null,"connection_id": string,"engagements": number | null,"external_id": string,"image_url": string | null,"impressions": number | null,"media_type": string | null,"permalink": string | null,"published_at": string,"reach": number | null,"reactions": number | null,"shares": number | null,"synced_at": string,"text": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "clicks"?: number | null,"comments"?: number | null,"connection_id": string,"engagements"?: number | null,"external_id": string,"image_url"?: string | null,"impressions"?: number | null,"media_type"?: string | null,"permalink"?: string | null,"published_at": string,"reach"?: number | null,"reactions"?: number | null,"shares"?: number | null,"synced_at"?: string,"text"?: string | null
+                  }
+                  Update: {
+                    "clicks"?: number | null,"comments"?: number | null,"connection_id"?: string,"engagements"?: number | null,"external_id"?: string,"image_url"?: string | null,"impressions"?: number | null,"media_type"?: string | null,"permalink"?: string | null,"published_at"?: string,"reach"?: number | null,"reactions"?: number | null,"shares"?: number | null,"synced_at"?: string,"text"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "post_metrics_connection_id_fkey"
+      columns: ["connection_id"]
+isOneToOne: false
+      referencedRelation: "social_connections"
       referencedColumns: ["id"]
     }
                   ]
@@ -184,6 +244,26 @@ isOneToOne: false
       columns: ["post_id"]
 isOneToOne: false
       referencedRelation: "posts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"social_connections": {
+                  Row: {
+                    "avatar_url": string | null,"client_id": string,"created_at": string,"external_id": string,"handle": string | null,"id": string,"last_error": string | null,"last_synced_at": string | null,"method": string,"name": string,"platform": string,"status": string,"token_expires_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "avatar_url"?: string | null,"client_id": string,"created_at"?: string,"external_id": string,"handle"?: string | null,"id"?: string,"last_error"?: string | null,"last_synced_at"?: string | null,"method"?: string,"name": string,"platform": string,"status"?: string,"token_expires_at"?: string | null
+                  }
+                  Update: {
+                    "avatar_url"?: string | null,"client_id"?: string,"created_at"?: string,"external_id"?: string,"handle"?: string | null,"id"?: string,"last_error"?: string | null,"last_synced_at"?: string | null,"method"?: string,"name"?: string,"platform"?: string,"status"?: string,"token_expires_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "social_connections_client_id_fkey"
+      columns: ["client_id"]
+isOneToOne: false
+      referencedRelation: "clients"
       referencedColumns: ["id"]
     }
                   ]

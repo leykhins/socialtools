@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Check } from '@lucide/vue'
+import type { Platform } from '~/composables/useAnalytics'
 
 await useWorkspace()
 const client = useCurrentClient()
@@ -7,6 +8,21 @@ const { data: brand } = await useBrand(() => client.value?.id)
 const { data } = await useClientPosts(() => client.value?.id)
 
 const recent = computed(() => (data.value?.posts ?? []).slice(0, 5))
+
+// Last 30 days of account numbers.
+const { data: connections } = await useConnections(() => client.value?.id)
+const { data: stats } = await useAnalytics(() => client.value?.id, 30)
+const statDays = computed(() => dayRange(stats.value?.start ?? dayOffset(-29), stats.value?.end ?? dayOffset(0)))
+const accountStats = computed(() => connections.value.map((c) => {
+  const rows = (stats.value?.metrics ?? []).filter(r => r.connection_id === c.id)
+  const byDay = new Map(rows.map(r => [r.day, r.impressions]))
+  return {
+    c,
+    followers: followersAt(rows, statDays.value[statDays.value.length - 1]!),
+    impressions: total(rows, 'impressions', statDays.value[0]!, statDays.value[statDays.value.length - 1]!),
+    series: { id: c.id, label: PLATFORMS[c.platform as Platform].name, color: PLATFORMS[c.platform as Platform].color, values: statDays.value.map(d => byDay.get(d) ?? null) },
+  }
+}))
 
 // What's still missing from the brand kit, so the first carousel looks right.
 const setup = computed(() => {
@@ -29,22 +45,30 @@ const setupLeft = computed(() => setup.value.filter(s => !s.done).length)
 
     <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
       <section class="sheet p-6">
-        <h2>Account performance</h2>
-        <p class="mt-1.5 max-w-[60ch] text-sm text-muted-foreground">
-          Followers, reach, impressions and post engagement for LinkedIn, Facebook and Instagram will show here once {{ client.name }}'s accounts are connected. Account connections are the next part of the build.
-        </p>
-        <!-- Quiet placeholder chart frame, so the layout doesn't jump when data arrives. -->
-        <svg viewBox="0 0 600 160" class="mt-6 h-40 w-full" aria-hidden="true" preserveAspectRatio="none">
-          <g stroke="var(--border)" stroke-width="1">
-            <line x1="0" y1="40" x2="600" y2="40" /><line x1="0" y1="80" x2="600" y2="80" /><line x1="0" y1="120" x2="600" y2="120" />
-          </g>
-          <line x1="0" y1="159" x2="600" y2="159" stroke="var(--graphite)" stroke-opacity="0.4" />
-        </svg>
-        <div class="mt-3 flex gap-5 text-xs text-muted-foreground">
-          <span class="flex items-center gap-1.5"><i class="size-2 rounded-full bg-linkedin" />LinkedIn</span>
-          <span class="flex items-center gap-1.5"><i class="size-2 rounded-full bg-facebook" />Facebook</span>
-          <span class="flex items-center gap-1.5"><i class="size-2 rounded-full bg-instagram" />Instagram</span>
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <h2>Account performance</h2>
+            <p class="mt-1.5 text-sm text-muted-foreground">{{ connections.length ? 'Impressions by day over the last 30 days.' : `Connect ${client.name}'s LinkedIn, Facebook or Instagram to see followers, reach and post performance here.` }}</p>
+          </div>
+          <NuxtLink v-if="connections.length" :to="`/c/${client.slug}/analytics`" class="shrink-0 text-sm font-medium text-fern-deep hover:underline">Open analytics</NuxtLink>
         </div>
+        <template v-if="connections.length">
+          <ul class="mt-5 flex flex-wrap gap-x-8 gap-y-4">
+            <li v-for="a in accountStats" :key="a.c.id" class="flex items-center gap-4">
+              <AccountBadge :name="a.c.name" :platform="a.c.platform as Platform" :avatar-url="a.c.avatar_url" :size="28" :show-name="false" />
+              <div>
+                <p class="text-xs text-graphite">{{ PLATFORMS[a.c.platform as Platform].name }} followers</p>
+                <p class="num text-lg font-semibold text-slate">{{ fmt(a.followers) }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-graphite">Impressions</p>
+                <p class="num text-lg font-semibold text-slate">{{ fmt(a.impressions, true) }}</p>
+              </div>
+            </li>
+          </ul>
+          <LineChart class="mt-5" :series="accountStats.map(a => a.series)" :days="statDays" :height="180" label="Impressions by day for each account, last 30 days" />
+        </template>
+        <Button v-else class="mt-5" as-child><NuxtLink :to="`/c/${client.slug}/accounts`">Connect accounts</NuxtLink></Button>
       </section>
 
       <section class="sheet p-6">

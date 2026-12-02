@@ -7,7 +7,7 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
   // Components are named by file, not folder (components/slide/CropMarks.vue is <CropMarks>).
   // shadcn-nuxt registers components/ui itself.
-  components: ['app', 'slide', 'brand', 'builder'].map(dir => ({ path: `~/components/${dir}`, pathPrefix: false })),
+  components: ['app', 'slide', 'brand', 'builder', 'analytics'].map(dir => ({ path: `~/components/${dir}`, pathPrefix: false })),
   vite: { plugins: [tailwindcss()] },
 
   shadcn: { prefix: '', componentDir: '@/components/ui' },
@@ -24,6 +24,16 @@ export default defineNuxtConfig({
   runtimeConfig: {
     // Server-only. Phase 2 reads NUXT_AI_ANTHROPIC_API_KEY.
     ai: { provider: 'anthropic', anthropicApiKey: '' },
+    // Phase 3. NUXT_SECRET_KEY encrypts saved tokens; the app credentials connect client accounts.
+    secretKey: '',
+    meta: { appId: '', appSecret: '', apiVersion: 'v25.0' },
+    linkedin: { clientId: '', clientSecret: '', apiVersion: '202611', scopes: 'r_organization_social rw_organization_admin' },
+  },
+
+  // Daily account sync at 06:00 server time (Nitro task: server/tasks/analytics/sync.ts).
+  nitro: {
+    experimental: { tasks: true },
+    scheduledTasks: { '0 6 * * *': ['analytics:sync'] },
   },
 
   app: {

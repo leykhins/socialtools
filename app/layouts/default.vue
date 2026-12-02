@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BarChart3, ChevronsUpDown, FileText, Image, LayoutGrid, LogOut, Palette, Plus, Check } from '@lucide/vue'
+import { BarChart3, ChevronsUpDown, FileText, Home, Image, LayoutGrid, Link2, LogOut, Palette, Plus, Check } from '@lucide/vue'
 
 const { data: ws } = useWorkspace()
 const client = useCurrentClient()
@@ -11,11 +11,13 @@ const nav = computed(() => {
   if (!c) return []
   const base = `/c/${c.slug}`
   return [
-    { to: base, label: 'Overview', icon: BarChart3, exact: true },
+    { to: base, label: 'Overview', icon: Home, exact: true },
+    { to: `${base}/analytics`, label: 'Analytics', icon: BarChart3 },
     { to: `${base}/studio`, label: 'Studio', icon: LayoutGrid },
     { to: `${base}/content`, label: 'Content', icon: FileText },
     { to: `${base}/brand`, label: 'Brand', icon: Palette },
     { to: `${base}/library`, label: 'Library', icon: Image },
+    { to: `${base}/accounts`, label: 'Accounts', icon: Link2 },
   ]
 })
 
@@ -86,9 +88,9 @@ const initials = (name: string) => name.split(/\s+/).map(w => w[0]).join('').sli
 
     <div class="flex min-w-0 flex-1 flex-col">
       <!-- Mobile top bar -->
-      <header class="flex items-center justify-between border-b border-sidebar-border px-4 py-3 md:hidden">
+      <header class="flex items-center justify-between gap-5 border-b border-sidebar-border px-4 py-3 md:hidden">
         <AppWordmark />
-        <nav class="flex gap-3 text-sm">
+        <nav class="-mr-4 flex min-w-0 gap-3 overflow-x-auto pr-4 text-sm whitespace-nowrap">
           <NuxtLink v-for="item in nav" :key="item.to" :to="item.to" :class="isActive(item) ? 'font-semibold text-slate' : 'text-graphite'">{{ item.label }}</NuxtLink>
         </nav>
       </header>
