@@ -1,6 +1,6 @@
 # socialtools spec and progress
 
-As of 2026-12-02. Source: the "socialtools spec" doc (https://claude.ai/artifact/EiRJyRSVVVjyfX6adFXTgd, rev 8, dated 2026-12-01) and the git history of this repo. Where the build differs from the original spec, this file notes it.
+As of 2026-12-07. Source: the "socialtools spec" doc (https://claude.ai/artifact/EiRJyRSVVVjyfX6adFXTgd, rev 8, dated 2026-12-01) and the git history of this repo. Where the build differs from the original spec, this file notes it.
 
 ## Overview
 
@@ -39,7 +39,7 @@ Everything hangs off a workspace (the agency), then a client, then a project. Th
 | Asset | Client | Image or logo file in storage, tags, dimensions | 1 |
 | Project | Client | Name, description, status (a campaign or content series) | 1 |
 | Post | Project | Title, format (carousel or single), size, caption, hashtags, status, theme overrides | 1 |
-| Slide | Post | Order, template key, content fields (JSON), background, per-slide overrides | 1 |
+| Slide | Post | Order, template key, content fields (JSON), background, per-slide overrides. **Planned:** an ordered list of layers (text, image, logo, shape) with position, size, rotation and style; the template key records the starting layout | 1, refresh |
 | Source | Client | Imported URL, pasted text or uploaded file, extracted text | 2 |
 | Social connection | Client | Platform, account ID, name, handle, status, last sync, last error | 3 |
 | Connection secret | Social connection | Encrypted access and refresh tokens (server-only table) | 3 |
@@ -124,6 +124,44 @@ Corner crop ticks on the builder canvas show the exact export bounds of each sli
 - [x] Font dropdown shows each family in its own typeface with only its category. The source filter reads All / Google / Fontshare.
 - [x] Custom colour picker (shade area, hue slider, hex field, eyedropper where supported, 8 recent colours) replaces the browser's native input in the brand kit and builder
 
+### Editor and UI/UX refresh (in progress, agreed 2026-12-07)
+
+Two pieces of work, done in this order: a Canva-style slide editor first, because it changes the slide data model, then a UI/UX refresh across the other pages. The light table concept, fern green, Schibsted Grotesk and crop marks all stay. The changes are to layout and interaction, not a rebrand.
+
+References come from Mobbin (web screens, searched 2026-12-07) and are linked under each item. Gradient banners, purple upgrade banners and decorative illustrations seen in some references are deliberately left out, because they work against "neutral chrome, the client's colours stand out".
+
+Testing uses a local test account on `localhost:3100`, recorded in a seed file, with sample client data so pages aren't empty.
+
+#### Part 1: Canva-style editor (free-form layers)
+
+Slides move from fixed templates, where text flows into set positions, to free-form layers you can select, move and resize.
+
+- [ ] **Layer model.** Each slide holds an ordered list of layers: text, image, logo and shape. Every layer has a position, size, rotation, stacking order, and locked and hidden flags. Text layers carry their own font, size, weight, colour, alignment, line height and letter spacing, defaulting to the post theme and brand kit. Colours keep the `brand:<id>` references so layers follow brand kit changes.
+- [ ] **Templates become starting layouts.** The 8 templates (cover, statement, list, quote, stat, image, comparison, call to action) and AI generation produce a starting set of layers instead of a fixed layout. The template field forms in the inspector are replaced by layer editing.
+- [ ] **Existing slides convert** to layers the first time they are opened, so nothing already built is lost.
+- [ ] **Direct manipulation on the canvas:**
+    - Click to select, Shift-click for several, drag on empty space to box-select
+    - Drag to move, with snap guides to the slide edges, centre lines and other layers
+    - Handles to resize (text boxes reflow; images keep their ratio unless Shift is held) and a handle to rotate
+    - Double-click a text layer to edit its text in place
+    - Arrow keys nudge by 1 px (10 px with Shift); Delete removes; Ctrl+D duplicates; Ctrl+C / Ctrl+V copy and paste between slides
+    - Undo and redo (Ctrl+Z / Ctrl+Shift+Z) for every change
+- [ ] **Floating toolbar** above the selected layer, like Canva: font, size, bold, alignment, colour for text; replace and crop for images; arrange (forward, back), duplicate and delete for everything.
+- [ ] **Add panel:** add a heading, subheading, body text, image from the library, logo, or shape (rectangle, circle, line).
+- [ ] **Layers list** in the inspector to reorder, lock, hide and rename layers.
+- [ ] **Slide-level controls:** a floating bar by the selected slide (duplicate, move earlier or later, delete), clearer numbers in the slide strip, and a zoom control (fit, 50%, 100%) in a quiet footer. Crop marks stay the selected state.
+- [ ] **Export unchanged in principle:** slides still render as Vue components at true pixel size, so PNG, ZIP and PDF export keep working. Selection handles and guides never appear in exports.
+
+References: [Canva editor](https://mobbin.com/screens/1b26223a-6a00-4623-9a43-d92a0eeab39b?utm_source=claude&utm_medium=ai-assistant&utm_source_platform=mcp) (floating text toolbar, filmstrip, zoom footer), [Magnific](https://mobbin.com/screens/36cc44fd-c1e4-44c8-ab4c-4eba31654aac?utm_source=claude&utm_medium=ai-assistant&utm_source_platform=mcp) (add-text panel, toolbar on selection), [Pitch](https://mobbin.com/screens/c0846d3f-2814-410d-972a-9b7d168ccdf7?utm_source=claude&utm_medium=ai-assistant&utm_source_platform=mcp) and [Figma Slides](https://mobbin.com/screens/e5c8269e-ec56-4c3e-b94e-fb46dc326314?utm_source=claude&utm_medium=ai-assistant&utm_source_platform=mcp) (slide strip, floating slide bar, inspector), [Dribbble](https://mobbin.com/screens/1f19449b-1e17-4fed-9afa-8f5fb4167de8?utm_source=claude&utm_medium=ai-assistant&utm_source_platform=mcp) (actions attached to the selected slide).
+
+#### Part 2: UI/UX refresh
+
+- [ ] **Rail.** Group navigation under small headings: *Make* (Studio, Content, Library), *Measure* (Analytics, Accounts) and *Brand*. Add a "New post" button under the client switcher. The switcher shows a small strip of the client's own brand colours instead of slate initials, so it's always clear whose studio is open. References: [Assembly](https://mobbin.com/screens/a8679e77-e298-4405-9af4-f63d418d3f02?utm_source=claude&utm_medium=ai-assistant&utm_source_platform=mcp), [Buffer](https://mobbin.com/screens/a6d72867-2505-4f41-84e6-f55dbbc3d03a?utm_source=claude&utm_medium=ai-assistant&utm_source_platform=mcp).
+- [ ] **Overview.** One row per connected account (platform, followers, 30-day sparkline, impressions, change) instead of one combined chart. A "Pick up where you left off" strip of draft posts. The brand kit checklist becomes a slim progress bar that disappears once setup is done. References: [Buffer home](https://mobbin.com/screens/a6d72867-2505-4f41-84e6-f55dbbc3d03a?utm_source=claude&utm_medium=ai-assistant&utm_source_platform=mcp), [Semrush social dashboard](https://mobbin.com/screens/69dd0c32-35a5-4104-b8db-9baa3c515156?utm_source=claude&utm_medium=ai-assistant&utm_source_platform=mcp).
+- [ ] **Analytics.** Headline numbers become clickable and choose what the main chart shows, instead of several charts. The period dropdown becomes a segmented control (7, 30, 90 days). Every change shows what it's compared against ("from 47,201"). References: [X analytics](https://mobbin.com/screens/f7e7f3ea-3963-49f5-8d04-a01703d7e6f2?utm_source=claude&utm_medium=ai-assistant&utm_source_platform=mcp), [Later](https://mobbin.com/screens/fd51fa4e-8aef-48c0-ab92-21a0436f41d7?utm_source=claude&utm_medium=ai-assistant&utm_source_platform=mcp), [Threads insights](https://mobbin.com/screens/a1320a9e-b29b-4fe2-a55b-87ba9aad1910?utm_source=claude&utm_medium=ai-assistant&utm_source_platform=mcp).
+- [ ] **Brand kit.** The page opens with an identity sheet: a live sample cover slide in the client's kit next to a specimen of the colours and fonts, updating as you edit. Editing sections sit below and collapse. References: [Bloom](https://mobbin.com/screens/a2dc93ff-92a0-4930-a3c2-25d7bc28474e?utm_source=claude&utm_medium=ai-assistant&utm_source_platform=mcp), [AirOps](https://mobbin.com/screens/fa709db6-3eba-45ef-9170-0836b887fd26?utm_source=claude&utm_medium=ai-assistant&utm_source_platform=mcp), [Air](https://mobbin.com/screens/88f57342-b579-4cdb-9400-4a545e110f24?utm_source=claude&utm_medium=ai-assistant&utm_source_platform=mcp).
+- [ ] **Studio.** A status filter (draft, ready, exported) beside the project chips, and a format badge and "edited 2 days ago" on each post thumbnail. Reference: [Semrush Social Poster](https://mobbin.com/screens/f3e00de8-1c05-4a08-80c1-3ed4a4b3f537?utm_source=claude&utm_medium=ai-assistant&utm_source_platform=mcp).
+
 ### Phase 4: content calendar (next)
 
 - [ ] AI generates a content plan from a request (for example, "8 posts for March about our new service")
@@ -175,3 +213,5 @@ Change from the first plan: PNG export moved from server-side Playwright to in-b
 - [ ] **Font licences:** Fontsource and Fontshare fonts are open-licensed as far as known (moderate confidence). Check each font's licence before using it in paid client work.
 - [ ] **Export fidelity:** in-browser capture can drift on some fonts or blend modes. Fallback is server-side Playwright.
 - [ ] **Auto-posting:** needs Meta and LinkedIn app review. Not started until export and analytics are stable.
+- [ ] **Slide conversion:** converting template slides to layers must keep every existing post looking the same. Check a sample of each template before and after, and keep the template content so a conversion can be redone if needed.
+- [ ] **Export of free-form layers:** rotated text and layered images are new for in-browser capture. Test PNG and PDF export of rotated and overlapping layers early.
